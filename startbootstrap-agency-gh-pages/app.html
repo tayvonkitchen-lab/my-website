@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171814">
+  <meta name="description" content="A race pace and split calculator for distance runners.">
+  <title>Split Check — Tayvon Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; --bg:#171814; --surface:#20211c; --surface2:#282720; --text:#f0eee7; --muted:#b9b6ab; --dim:#85847a; --accent:#d2a66b; --line:rgba(240,238,231,.16); --sans:'DM Sans',Arial,sans-serif; --serif:'Instrument Serif',Georgia,serif; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:16px/1.6 var(--sans); }
+    a { color:inherit; }
+    .app-shell { width:min(100%,1100px); margin:0 auto; padding:0 26px; }
+    .app-nav { display:flex; align-items:center; justify-content:space-between; min-height:76px; border-bottom:1px solid var(--line); }
+    .brand { color:var(--text); font:italic 1.2rem var(--serif); text-decoration:none; }
+    .brand span { margin-left:8px; color:var(--muted); font:700 .55rem var(--sans); letter-spacing:.16em; }
+    .back-link { color:var(--muted); font-size:.72rem; text-decoration:none; }
+    .back-link:hover { color:var(--accent); }
+    .app-hero { padding:64px 0 36px; }
+    .eyebrow { margin:0; color:var(--accent); font-size:.6rem; font-weight:700; letter-spacing:.17em; text-transform:uppercase; }
+    h1,h2,h3 { margin-top:0; }
+    h1 { margin:15px 0 9px; font:400 clamp(3.5rem,8vw,6.5rem)/.9 var(--serif); letter-spacing:-.035em; }
+    h1 em,h2 em { color:var(--accent); font-weight:400; }
+    .app-hero p:last-child { max-width:580px; margin-bottom:0; color:var(--muted); font-size:.88rem; }
+    .app-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+    .panel { padding:25px; border:1px solid var(--line); background:var(--surface); }
+    .panel h2 { margin:0 0 7px; font:400 2rem/1 var(--serif); }
+    .panel-intro { margin:0 0 23px; color:var(--muted); font-size:.75rem; }
+    .field-label { display:block; margin:0 0 7px; color:#d9d5ca; font-size:.66rem; font-weight:700; letter-spacing:.06em; }
+    select,input { width:100%; min-height:45px; padding:10px 12px; border:1px solid rgba(240,238,231,.23); border-radius:2px; outline:none; background:#171814; color:var(--text); font:inherit; }
+    select:focus,input:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(210,166,107,.16); }
+    .form-row { display:grid; grid-template-columns:1.25fr 1fr 1fr 1fr; gap:10px; }
+    .form-row .goal-label { grid-column:1/-1; margin-bottom:-4px; }
+    .input-caption { display:block; margin-top:5px; color:var(--dim); font-size:.58rem; }
+    .primary-button,.secondary-button { display:inline-flex; min-height:43px; align-items:center; justify-content:center; gap:12px; padding:0 17px; border:0; cursor:pointer; font:700 .68rem var(--sans); transition:background .2s,transform .2s; }
+    .primary-button { margin-top:17px; background:var(--accent); color:#211c15; }
+    .primary-button:hover { transform:translateY(-2px); background:#e3c08d; }
+    .secondary-button { border:1px solid var(--line); background:transparent; color:var(--text); }
+    .secondary-button:hover { border-color:var(--accent); color:var(--accent); }
+    .result-panel { display:none; margin-top:18px; padding:18px; background:var(--surface2); }
+    .result-panel.visible { display:block; }
+    .result-top { display:flex; align-items:end; justify-content:space-between; gap:14px; margin-bottom:16px; padding-bottom:15px; border-bottom:1px solid var(--line); }
+    .result-label { color:var(--muted); font-size:.59rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    .result-pace { display:block; margin-top:4px; color:var(--accent); font:400 2.7rem/.95 var(--serif); }
+    .result-total { color:var(--text); font:400 1.15rem var(--serif); text-align:right; }
+    .result-total small { display:block; color:var(--muted); font: .58rem var(--sans); }
+    .table-wrap { max-height:390px; overflow:auto; }
+    table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+    th,td { padding:9px 7px; border-bottom:1px solid var(--line); text-align:right; font-size:.65rem; }
+    th { position:sticky; top:0; background:var(--surface2); color:var(--muted); font-size:.55rem; letter-spacing:.06em; text-transform:uppercase; }
+    th:first-child,td:first-child { text-align:left; }
+    td:last-child { color:var(--accent); }
+    .challenge-panel { position:relative; overflow:hidden; background:linear-gradient(145deg,#29271f,var(--surface) 62%); }
+    .challenge-panel::after { position:absolute; top:-70px; right:-80px; width:210px; height:210px; border:1px solid rgba(210,166,107,.2); border-radius:50%; box-shadow:0 0 0 20px rgba(210,166,107,.04),0 0 0 42px rgba(210,166,107,.035); content:''; pointer-events:none; }
+    .challenge-content { position:relative; z-index:1; }
+    .challenge-tag { display:inline-block; margin-bottom:14px; padding:5px 8px; background:rgba(210,166,107,.15); color:var(--accent); font-size:.53rem; font-weight:700; letter-spacing:.14em; }
+    .scenario { margin:13px 0 18px; font:400 clamp(2rem,4vw,3rem)/1.02 var(--serif); }
+    .scenario span { color:var(--accent); }
+    .guess-row { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end; }
+    .guess-result { display:none; margin-top:16px; padding:14px; border-left:2px solid var(--accent); background:rgba(0,0,0,.15); }
+    .guess-result.visible { display:block; }
+    .score-line { display:flex; align-items:center; justify-content:space-between; gap:15px; }
+    .score-number { color:var(--accent); font:400 2.2rem var(--serif); }
+    .score-message { margin:7px 0 0; color:var(--muted); font-size:.71rem; }
+    .challenge-controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+    .app-footnote { margin:23px 0 44px; color:var(--dim); font-size:.63rem; }
+    .app-footnote a { color:var(--accent); text-decoration:none; }
+    @media(max-width:760px) { .app-grid { grid-template-columns:1fr; } .app-hero { padding-top:50px; } }
+    @media(max-width:460px) { .app-shell { padding:0 16px; } .panel { padding:19px; } .form-row { grid-template-columns:repeat(3,1fr); } .form-row .distance-field,.form-row .goal-label { grid-column:1/-1; } .guess-row { grid-template-columns:1fr; } .guess-row .primary-button { margin-top:0; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="app-nav" aria-label="Main navigation"><a class="brand" href="index.html">TK <span>TAYVON KITCHEN</span></a><a class="back-link" href="index.html">← Back to the photographs</a></nav>
+    <header class="app-hero"><p class="eyebrow">A little race-day math</p><h1>Split <em>check.</em></h1><p>Set a goal, get your 400-meter rhythm, and see every split. Then put your pace instincts to the test.</p></header>
+    <main class="app-grid">
+      <section class="panel" aria-labelledby="calculator-title">
+        <h2 id="calculator-title">Build your race</h2><p class="panel-intro">Pick a distance and enter the finish time you’re chasing.</p>
+        <form id="pace-form">
+          <div class="form-row">
+            <div class="distance-field"><label class="field-label" for="distance">Race distance</label><select id="distance" name="distance"><option value="400">400m</option><option value="800">800m</option><option value="1500">1500m</option><option value="1609.344">Mile</option><option value="3000">3000m</option><option value="5000" selected>5000m</option><option value="10000">10000m</option></select></div>
+            <label class="field-label goal-label">Goal time</label>
+            <div><label class="field-label" for="hours">Hours</label><input id="hours" type="number" inputmode="numeric" min="0" max="99" value="0" aria-label="Goal time hours"></div>
+            <div><label class="field-label" for="minutes">Minutes</label><input id="minutes" type="number" inputmode="numeric" min="0" max="59" placeholder="13" required aria-label="Goal time minutes"></div>
+            <div><label class="field-label" for="seconds">Seconds</label><input id="seconds" type="number" inputmode="decimal" min="0" max="59.99" step="0.01" placeholder="45" required aria-label="Goal time seconds"></div>
+          </div>
+          <button class="primary-button" type="submit">Calculate my splits <span>↗</span></button>
+          <p class="input-caption">Splits are based on a standard 400m track. A final partial lap is shown when needed.</p>
+        </form>
+        <div class="result-panel" id="pace-result" aria-live="polite">
+          <div class="result-top"><div><span class="result-label">Target per 400m lap</span><strong class="result-pace" id="pace-output">—</strong></div><div class="result-total"><span id="total-output">—</span><small>GOAL TIME</small></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Split</th><th>Lap time</th><th>Cumulative</th></tr></thead><tbody id="split-rows"></tbody></table></div>
+        </div>
+      </section>
+      <section class="panel challenge-panel" aria-labelledby="challenge-title">
+        <div class="challenge-content">
+          <span class="challenge-tag">QUICK-FIRE PACE GUESS</span><h2 id="challenge-title">Know your rhythm?</h2><p class="panel-intro">A race scenario, one lap pace, no calculator. Guess close and bank the points.</p>
+          <p class="scenario" id="scenario-text">Ready when you are.</p>
+          <div class="guess-row"><div><label class="field-label" for="pace-guess">Your guess · per 400m</label><input id="pace-guess" type="text" inputmode="decimal" placeholder="1:07.2 or 67.2" autocomplete="off"><span class="input-caption">Enter minutes:seconds or total seconds.</span></div><button class="primary-button" id="score-guess" type="button">Lock it in</button></div>
+          <div class="guess-result" id="guess-result" aria-live="polite"><div class="score-line"><span id="guess-summary">—</span><strong class="score-number" id="score-number">0</strong></div><p class="score-message" id="score-message"></p></div>
+          <div class="challenge-controls"><button class="secondary-button" id="new-challenge" type="button">New scenario ↻</button></div>
+        </div>
+      </section>
+    </main>
+    <p class="app-footnote">A simple training aid. Race results depend on the day, the course, and the work you put in. <a href="index.html">Return to Tayvon’s site →</a></p>
+  </div>
+  <script>
+    const distances = {400:'400m',800:'800m',1500:'1500m',1609.344:'mile',3000:'3000m',5000:'5000m',10000:'10000m'};
+    const paceForm = document.querySelector('#pace-form');
+    const paceResult = document.querySelector('#pace-result');
+    const splitRows = document.querySelector('#split-rows');
+    function duration(value) {
+      const centiseconds = Math.round(value * 100);
+      const hours = Math.floor(centiseconds / 360000);
+      const minutes = Math.floor((centiseconds % 360000) / 6000);
+      const seconds = ((centiseconds % 6000) / 100).toFixed(2).padStart(5, '0');
+      return hours ? `${hours}:${String(minutes).padStart(2,'0')}:${seconds}` : `${minutes}:${seconds}`;
+    }
+    function distanceLabel(meters) { return meters === 400 ? '400m' : `${Math.round(meters)}m`; }
+    paceForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const meters = Number(document.querySelector('#distance').value);
+      const hours = Number(document.querySelector('#hours').value || 0);
+      const minutes = Number(document.querySelector('#minutes').value);
+      const seconds = Number(document.querySelector('#seconds').value);
+      const goal = hours * 3600 + minutes * 60 + seconds;
+      if (goal <= 0 || minutes < 0 || minutes > 59 || seconds < 0 || seconds >= 60 || hours < 0 || hours > 99) return;
+      const lapPace = goal / (meters / 400);
+      document.querySelector('#pace-output').textContent = duration(lapPace);
+      document.querySelector('#total-output').textContent = duration(goal);
+      splitRows.replaceChildren();
+      const fullLaps = Math.floor(meters / 400);
+      let covered = 0;
+      const splits = Array.from({length: fullLaps}, () => 400);
+      const remainder = meters - fullLaps * 400;
+      if (remainder > .01) splits.push(remainder);
+      splits.forEach((length, index) => {
+        covered += length;
+        const tr = document.createElement('tr');
+        const label = length === 400 ? `Lap ${index + 1}` : `Finish (+${Math.round(length)}m)`;
+        [label, duration(goal * length / meters), duration(goal * covered / meters)].forEach(value => { const td = document.createElement('td'); td.textContent = value; tr.append(td); });
+        splitRows.append(tr);
+      });
+      paceResult.classList.add('visible');
+    });
+
+    const scenarios = [
+      {label:'Sub-14:00 5K',distance:5000,time:839.99},
+      {label:'Sub-4:00 mile',distance:1609.344,time:239.99},
+      {label:'Sub-8:00 3K',distance:3000,time:479.99},
+      {label:'Sub-1:50 800m',distance:800,time:109.99},
+      {label:'Sub-60 400m',distance:400,time:59.99},
+      {label:'Sub-28:00 10K',distance:10000,time:1679.99}
+    ];
+    let currentScenario;
+    function chooseScenario(shouldFocus = false) {
+      let next = scenarios[Math.floor(Math.random() * scenarios.length)];
+      if (scenarios.length > 1 && next === currentScenario) next = scenarios[(scenarios.indexOf(next) + 1) % scenarios.length];
+      currentScenario = next;
+      document.querySelector('#scenario-text').innerHTML = `${next.label}<br><span>${distances[next.distance]} · per 400m</span>`;
+      document.querySelector('#pace-guess').value = '';
+      document.querySelector('#guess-result').classList.remove('visible');
+      if (shouldFocus) document.querySelector('#pace-guess').focus();
+    }
+    function parseGuess(value) {
+      const trimmed = value.trim();
+      if (trimmed.includes(':')) {
+        const parts = trimmed.split(':');
+        if (parts.length !== 2 || !/^\d+$/.test(parts[0]) || !/^\d{1,2}(?:\.\d{1,2})?$/.test(parts[1])) return NaN;
+        const seconds = Number(parts[1]);
+        if (seconds >= 60) return NaN;
+        return Number(parts[0]) * 60 + seconds;
+      }
+      return /^\d+(?:\.\d{1,2})?$/.test(trimmed) ? Number(trimmed) : NaN;
+    }
+    document.querySelector('#new-challenge').addEventListener('click', () => chooseScenario(true));
+    document.querySelector('#score-guess').addEventListener('click', () => {
+      if (!currentScenario) chooseScenario();
+      const guess = parseGuess(document.querySelector('#pace-guess').value);
+      const target = currentScenario.time / (currentScenario.distance / 400);
+      if (!Number.isFinite(guess) || guess <= 0 || guess >= 600) {
+        document.querySelector('#pace-guess').setCustomValidity('Enter a lap time such as 1:07.2 or 67.2 seconds.');
+        document.querySelector('#pace-guess').reportValidity();
+        return;
+      }
+      document.querySelector('#pace-guess').setCustomValidity('');
+      const gap = Math.abs(guess - target);
+      // Custom scoring: start at 100, subtract 18 points per second away, floor at zero.
+      const score = Math.max(0, 100 - Math.round(gap * 18));
+      document.querySelector('#guess-summary').textContent = `Your ${duration(guess)} · target ${duration(target)} · ${duration(gap)} off`;
+      document.querySelector('#score-number').textContent = `${score}`;
+      document.querySelector('#score-message').textContent = gap < .15 ? 'Dead on. You know that rhythm.' : gap < 1.25 ? 'Sharp guess. Right in the race rhythm.' : gap < 3.5 ? 'Close enough to smell the bell lap.' : 'Keep working the feel. The pace will come.';
+      document.querySelector('#guess-result').classList.add('visible');
+    });
+    document.querySelector('#pace-guess').addEventListener('input', event => event.target.setCustomValidity(''));
+    chooseScenario();
+  </script>
+</body>
+</html>
